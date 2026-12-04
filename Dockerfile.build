@@ -52,7 +52,9 @@ RUN --mount=type=cache,target=/root/.nuget/packages,sharing=locked \
 RUN mkdir -p /app/UI && cp -r _output/UI/* /app/UI/
 
 ###### runtime stage ######
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+# Ubuntu 26.04 ships OpenSSL 3.5, so .NET's TLS offers the hybrid post-quantum key exchange
+# X25519MLKEM768 first. The default 10.0 tag is Ubuntu 24.04 with OpenSSL 3.0, which has none.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-resolute
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     set -eux; \
